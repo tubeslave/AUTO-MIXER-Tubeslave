@@ -24,14 +24,20 @@ logger = logging.getLogger(__name__)
 try:
     import sounddevice as sd
     HAS_SOUNDDEVICE = True
-except (ImportError, OSError):
+except Exception as exc:
+    # sounddevice initializes PortAudio at import time. Headless Linux CI may
+    # lack a PulseAudio server, in which case importing the optional live-device
+    # backend raises PortAudioError (not an OSError). Keep offline tooling usable.
+    sd = None
     HAS_SOUNDDEVICE = False
+    logger.debug("sounddevice audio discovery is unavailable: %s", exc)
 
 try:
     import pyaudio
     HAS_PYAUDIO = True
-except (ImportError, OSError):
+except Exception as exc:
     HAS_PYAUDIO = False
+    logger.debug("PyAudio device discovery is unavailable: %s", exc)
 
 
 class AudioProtocol(Enum):
