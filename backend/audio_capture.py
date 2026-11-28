@@ -19,9 +19,13 @@ logger = logging.getLogger(__name__)
 try:
     import sounddevice as sd
     HAS_SOUNDDEVICE = True
-except (ImportError, OSError):
+except Exception as exc:
+    # PortAudio initializes during import. On headless runners this may raise
+    # PortAudioError because no PulseAudio server exists; offline paths still
+    # need to import and use the fallback generators.
+    sd = None
     HAS_SOUNDDEVICE = False
-    logger.info("sounddevice not available; audio capture will use test generators")
+    logger.info("sounddevice not available; audio capture will use test generators: %s", exc)
 
 
 class AudioSourceType(Enum):
